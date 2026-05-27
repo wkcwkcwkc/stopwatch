@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>秒表</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .container {
+      text-align: center;
+      background: #16213e;
+      padding: 60px 50px;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .time {
+      font-size: 96px;
+      font-weight: 300;
+      color: #e94560;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 4px;
+      margin-bottom: 40px;
+    }
+    .milliseconds {
+      font-size: 48px;
+      color: #e9456088;
+    }
+    .buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 14px 40px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      font-weight: 600;
+    }
+    button:active { transform: scale(0.95); }
+    .btn-start  { background: #0f3460; color: #fff; }
+    .btn-pause  { background: #e94560; color: #fff; }
+    .btn-reset  { background: #533483; color: #fff; }
+    .btn-lap    { background: #16213e; color: #e94560; border: 2px solid #e94560; }
+    button:hover { opacity: 0.85; }
+    .laps {
+      margin-top: 30px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .lap-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 16px;
+      color: #ccc;
+      font-size: 16px;
+      border-bottom: 1px solid #ffffff10;
+    }
+    .lap-item .lap-num { color: #e94560; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="time" id="display">00:00<span class="milliseconds">.00</span></div>
+    <div class="buttons">
+      <button class="btn-start" id="btnStart" onclick="start()">开始</button>
+      <button class="btn-pause" id="btnPause" onclick="pause()">暂停</button>
+      <button class="btn-reset" id="btnReset" onclick="reset()">重置</button>
+      <button class="btn-lap" id="btnLap" onclick="lap()">计次</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsed = 0;
+    let timer = null;
+
+    const display = document.getElementById('display');
+    const lapsEl = document.getElementById('laps');
+
+    function format(ms) {
+      const mins = Math.floor(ms / 60000);
+      const secs = Math.floor((ms % 60000) / 1000);
+      const centis = Math.floor((ms % 1000) / 10);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}<span class="milliseconds">.${String(centis).padStart(2, '0')}</span>`;
+    }
+
+    function tick() {
+      elapsed = Date.now() - startTime;
+      display.innerHTML = format(elapsed);
+      timer = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (timer) return;
+      startTime = Date.now() - elapsed;
+      timer = requestAnimationFrame(tick);
+    }
+
+    function pause() {
+      if (!timer) return;
+      cancelAnimationFrame(timer);
+      timer = null;
+    }
+
+    function reset() {
+      pause();
+      elapsed = 0;
+      display.innerHTML = format(0);
+      lapsEl.innerHTML = '';
+    }
+
+    function lap() {
+      if (elapsed === 0) return;
+      const item = document.createElement('div');
+      item.className = 'lap-item';
+      const num = lapsEl.children.length + 1;
+      item.innerHTML = `<span><span class="lap-num">#${num}</span></span><span>${format(elapsed)}</span>`;
+      lapsEl.prepend(item);
+    }
+  </script>
+</body>
+</html>
